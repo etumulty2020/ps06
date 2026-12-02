@@ -41,40 +41,35 @@ def parse_label(text):
         warnings.append('Unbalanced ingredient grouping; verify the original label.')
     if re.search(r'\b(?:and/or|or|less than|contains?\s+\d|\d.*%)\b', text, re.I):
         warnings.append('Amounts or alternative ingredients require label review.')
-    # A standalone purpose annotation is not a subingredient.
-    text = re.sub(r'\(\s*for\s+colou?r\s*\)|\[\s*for\s+colou?r\s*\]', '', text, flags=re.I)
-    text = re.sub(r'[\(\[]\s*source of [a-z][a-z -]*\s*[\)\]]', ',', text, flags=re.I)
-    # Keep the specific sweetener name when the label identifies its stevia family.
-    text = re.sub(r'\b(reb(?:audioside)?\s+m)\s*\(\s*stevia\s*\)', r'\1', text, flags=re.I)
-    # Split conjunctions in explicitly introduced treatment lists only.
-    text = re.sub(
-        r'(?<=[(\[])\s*treated\s+with\s+([^()[\]]+)(?=[)\]])',
-        lambda match: re.sub(r'\s+and\s+', ', ', match[1], flags=re.I),
-        text,
-        flags=re.I,
-    )
-    text = re.sub(r'(?<=[(\[])\s*with\s+', '', text, flags=re.I)
-    # Keep compound names and their subingredients as separate candidates.
+    # Only the outer ingredient names are assessed. Mask complete nested groups
+    # before splitting so their commas/newlines cannot become extra ingredients.
+    visible = []
+    depth = 0
+    grouped_text_excluded = False
+    for character in text:
+        if character in '([':
+            if depth == 0:
+                visible.append(' ')
+            depth += 1
+            grouped_text_excluded = True
+        elif character in ')]':
+            depth = max(0, depth - 1)
+        elif depth == 0:
+            visible.append(character)
+    text = ''.join(visible)
+    if grouped_text_excluded:
+        warnings.append('Only top-level ingredients were checked; text inside parentheses or brackets was excluded.')
     candidates = []
     quantities = {}
     seen = set()
     upper_bound = None
     position = 0
-    depth = 0
-    previous = None
-    for part in re.split(r'([,;()\[\]\n])', text):
-        if part in ('(', '['):
-            depth += 1
-            continue
-        if part in (')', ']'):
-            depth = max(0, depth - 1)
-            continue
-        part = re.sub(r'\s+to\s+preserve\s+colou?r\s*\.?\s*$', '', part, flags=re.I)
-        term = part.strip().strip(' .:').strip()
+    for part in re.split(r'[,;\n]', text):
+        term = re.sub(r'\s+', ' ', part).strip().strip(' .:').strip()
         if not term or term in (',', ';'):
             continue
         limit = re.match(r'contains?\s+(?:less than\s+)?(\d+(?:\.\d+)?)\s*%(?:\s+or less)?\s+of\b\s*:?', term, re.I)
-        if depth == 0 and limit and float(limit[1]) <= 100:
+        if limit and float(limit[1]) <= 100:
             upper_bound = float(limit[1])
             term = term[limit.end():].strip()
         amount = re.fullmatch(r'(.*?)\s*([<≤]?)\s*(\d+(?:\.\d+)?)\s*(%|mg|g)(\s+per serving)?', term, re.I)
@@ -82,9 +77,6 @@ def parse_label(text):
         if amount and (amount[4] == '%' or (amount[5] and not amount[2])):
             value = float(amount[3])
             if amount[4] != '%' or value <= 100:
-                if not amount[1] and not amount[2] and depth == 1 and previous:
-                    quantities[previous].update(status='disclosed', value=value, unit=amount[4].lower())
-                    continue
                 if amount[1]:
                     term = amount[1].strip()
                     disclosed = (
@@ -99,16 +91,13 @@ def parse_label(text):
             continue
         seen.add(key)
         candidates.append(term)
-        quantity = {'status': 'unknown'}
-        if depth == 0:
-            position += 1
-            quantity = {'status': 'label_clue', 'label_position': position}
-            if upper_bound is not None:
-                quantity['upper_bound_percent'] = upper_bound
+        position += 1
+        quantity = {'status': 'label_clue', 'label_position': position}
+        if upper_bound is not None:
+            quantity['upper_bound_percent'] = upper_bound
         if disclosed:
             quantity.update(disclosed)
         quantities[term] = quantity
-        previous = term if depth == 0 else None
     if not candidates:
         warnings.append('No ingredients available.')
     return {'original_label': raw, 'candidates': candidates, 'warnings': list(dict.fromkeys(warnings)),

@@ -1,0 +1,22 @@
+{
+  "embedding_model": "snowflake-arctic-embed:22m",
+  "query_prefix": "Represent this sentence for searching relevant passages: ",
+  "threshold": 0.513313,
+  "method": "Highest shortlist cutoff that retains at least 98% recall on labeled related pairs.",
+  "examples_file": "database/semantic_match_examples.jsonl",
+  "example_counts": {
+    "related": 342,
+    "unrelated": 131
+  },
+  "calibration_metrics": {
+    "threshold": 0.513313,
+    "true_related": 336,
+    "missed_related": 6,
+    "true_unrelated": 83,
+    "false_related": 48,
+    "recall": 0.982456,
+    "specificity": 0.633588,
+    "balanced_accuracy": 0.808022
+  },
+  "limitation": "Provisional high-recall shortlist cutoff. The pair classifier makes the final relationship decision; labeled examples are not a broad food ontology."
+}

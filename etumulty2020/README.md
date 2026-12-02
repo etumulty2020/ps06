@@ -1,75 +1,126 @@
 # IC Food App
 
-The first working backend connects a packaged-food barcode to an ingredient label and the local IC reference database. Python 3.10+ is required; no external dependencies or API key are needed.
+The IC Food App is a local website for checking packaged-food ingredients and recording personal reactions. Python 3.10+ is required. Semantic related-food matching, a core app feature, requires Ollama and the `snowflake-arctic-embed:22m` model; no API key is needed. Exact-name and approved-alias checks still work without Ollama, but semantic suggestions will be unavailable. Barcode product records come from Open Food Facts. Ingredient and barcode photos are read locally on the Mac.
 
-The barcode workflow calls `fetch_product.py` to validate and retrieve a product, then `assess_product.py` to coordinate label parsing and IC matching. `lookup_barcode.py` is the command-line entry point.
+## Repository files for review
 
-## Try it
+The following files make up the app's source code, interface, and shared data. The shared SQLite files contain reference data or model vectors; personal diary databases are kept separately in `database/private/` and are not uploaded.
 
-Run these commands from this folder:
+### Project and interface
 
-```sh
-python3 scripts/build_ic_database.py
-python3 scripts/lookup_barcode.py --label "Ingredients: sauce (tomatoes, MSG, salt), natural flavors"
-python3 scripts/lookup_barcode.py --barcode 3274080005003
-```
+| File | Purpose and why it is included |
+| --- | --- |
+| `README.md` | Describes the app, setup, behavior, limitations, and data sources. |
+| `.gitignore` | Excludes private diary databases and local environment files from Git. |
+| `ui-preview/index.html` | Provides the browser interface for ingredient checks and reaction logging. |
 
-Barcode requests default to Open Food Facts' staging service for development. For actual grocery products use `--production`:
+### Application code
 
-```sh
-python3 scripts/lookup_barcode.py --barcode 3017620422003 --production
-```
+| File | Purpose and why it is included |
+| --- | --- |
+| `scripts/serve_ui.py` | Runs the local web server and connects the interface to the app's backend. |
+| `scripts/assess_product.py` | Combines product and ingredient evidence into an assessment. |
+| `scripts/fetch_product.py` | Retrieves product records from Open Food Facts. |
+| `scripts/scan_barcode_photos.py` | Coordinates barcode reading from uploaded photos. |
+| `scripts/read_barcode_photos.swift` | Implements local macOS barcode recognition. |
+| `scripts/read_ingredient_label.py` | Runs local text recognition on ingredient-label photos. |
+| `scripts/read_ingredient_label.swift` | Implements local macOS ingredient-label text recognition. |
+| `scripts/parse_ingredients.py` | Extracts ingredient names from product-label text. |
+| `scripts/check_ingredients.py` | Matches ingredients against the shared IC references. |
+| `scripts/ingredient_identity.py` | Normalizes ingredient names for consistent matching. |
+| `scripts/ingredient_dictionary.py` | Reads shared ingredient identities, aliases, and label bindings. |
+| `scripts/food_diary.py` | Reads and saves reaction entries in the selected local diary. |
+| `scripts/profiles.py` | Creates and selects separate local diary profiles. |
+| `scripts/suggest_ingredients.py` | Finds related-food candidates for an ingredient check. |
+| `scripts/ollama_model.py` | Uses Ollama embeddings for semantic retrieval of related foods. |
+| `scripts/relationship_classifier.py` | Classifies retrieved query-and-candidate pairs as related or unrelated. |
+| `scripts/build_ic_database.py` | Builds the shared IC reference database and ingredient dictionary from source data. |
+| `scripts/build_ingredient_dictionary.py` | Builds the shared ingredient dictionary. |
+| `scripts/build_ic_embeddings.py` | Creates the vectors used for semantic retrieval. |
+| `scripts/build_semantic_match_examples.py` | Prepares labeled examples for classifier training. |
+| `scripts/calibrate_semantic_cutoff.py` | Calculates the semantic retrieval cutoff from labeled examples. |
+| `scripts/build_relationship_classifier.py` | Trains and saves the relationship classifier. |
 
-Before production use, set `IC_APP_USER_AGENT` to `ICFoodApp/0.1 (your actual contact email or project URL)` and complete the provider's usage form. Do not commit personal contact details. The lookup performs a single request, has a 15 second timeout, and does not automatically retry. Keep usage within the provider's current limits. Nothing is uploaded or written back to Open Food Facts.
+### Shared data and database schemas
+
+| File | Purpose and why it is included |
+| --- | --- |
+| `database/README.md` | Documents the IC data sources, matching rules, and database update process. |
+| `database/schema.sql` | Defines the IC reference database structure and constraints. |
+| `database/food_diary_schema.sql` | Defines the schema used when local diary databases are created. |
+| `database/ingredient_dictionary_schema.sql` | Defines the shared ingredient dictionary structure. |
+| `database/ic_seed.json` | Editable source data for IC references, ratings, and matching terms. |
+| `database/ingredient_catalog.json` | Provides ingredient names, aliases, definitions, and source links. |
+| `database/ingredient_dictionary_seed.json` | Provides reviewed alias groups and label-to-reference bindings. |
+| `database/semantic_match_examples.jsonl` | Supplies labeled examples for building the relationship classifier. |
+| `database/semantic_match_threshold.json` | Stores the cutoff used when retrieving semantic matches. |
+| `database/semantic_relationship_classifier.json` | Stores the built classifier used to check related-food candidates. |
+| `database/ic_reference.sqlite3` | Built shared IC reference database used by the app at runtime. |
+| `database/ingredient_dictionary.sqlite3` | Built shared dictionary used for ingredient identity and alias matching. |
+| `database/ic_embeddings.sqlite3` | Precomputed shared vectors used for related-food retrieval. |
+
+
 
 ## Results
 
 Outputs include the original label, candidate ingredient names, parsing warnings, source attribution, retrieval time, and the IC checker results. Always confirm the product and ingredients against the package: product records may be outdated or incomplete. Missing products and unavailable English labels produce incomplete assessments. Network failures produce an explicit error and unsuccessful exit status, never a reassuring assessment.
 
-The parser splits English labels on commas, semicolons, grouping brackets, and newlines. It retains compound names and subingredients. It does not translate labels, infer missing ingredients, understand every label grammar, or treat unknown ingredients as safe. Amount qualifiers and alternatives may remain unresolved. It excludes trailing “may contain” cross-contact statements from ingredient matching. Full allergen checking is outside this app's scope. Language selection relies on provider metadata: even a field labeled English can contain another language or nutrition text. Verify the original label; unsupported text remains unresolved.
+The parser splits English labels on top-level commas, semicolons, and newlines. It returns only higher-level ingredient names, excluding all text inside parentheses or square brackets, including nested groups. It does not translate labels, infer missing ingredients, understand every label grammar, or treat unknown ingredients as safe. Amount qualifiers and alternatives may remain unresolved. It excludes trailing “may contain” cross-contact statements from ingredient matching. Full allergen checking is outside this app's scope. Language selection relies on provider metadata: even a field labeled English can contain another language or nutrition text. Verify the original label; unsupported text remains unresolved.
 
-The parser recognizes common wording in parenthetical ingredient lists, such as `with oat bran` or `treated with ascorbic acid and citric acid to preserve color`. It keeps the actual listed ingredients and preserves the original label.
+For example, `enriched wheat flour (flour, niacin, iron), sugar` returns only `enriched wheat flour` and `sugar`. The full original label remains available for review. The assessment notes that grouped text was excluded; subingredients and amounts inside those groups are not checked or saved as separate diary ingredients.
 
-The checker uses exact names and aliases first. For unresolved ingredient names, it accepts close spelling matches and shared whole-word phrases at a default similarity threshold of 50. If any close candidate is listed as a potential irritant, it uses that candidate. The ingredient result shows the applied reference and similarity score. Use `--match-threshold 100` for exact matching.
+The checker uses exact names and aliases first. For unresolved ingredient names, it can show close spelling matches and semantic related-food suggestions. The result shows the matched reference and its evidence so the user can review it.
 
-Ingredient results record disclosed percentages or weights per serving, label order and percentage limits, or an unknown quantity. The local IC references currently give qualitative amount guidance. To have the local Ollama model explain the evidence, add `--explain-quantities` to a barcode or label command.
+Ingredient results record disclosed percentages or weights per serving outside grouping parentheses/brackets, label order and percentage limits, or an unknown quantity. The local IC references give qualitative amount guidance; the app presents quantity evidence for the user to review.
 
-The product reads **Bladder unfriendly** if any ingredient is flagged as an irritant. It reads **Try it and tell us how you feel** if no irritants are flagged and the checker finds a database match, an ambiguous ingredient, or a label warning. **Bladder friendly** means a usable ingredient list had no matches in the local database. Personal tolerance can vary.
+The product reads **Bladder unfriendly** if any ingredient is flagged as an irritant. It reads **Try it and tell us how you feel** if no irritants are flagged and the checker finds a database match, an ambiguous ingredient, or a label warning. A usable ingredient list with no applicable ratings also shows **Try it and tell us how you feel**, while individual unknown ingredients retain **IC evidence unavailable**. Missing evidence does not establish bladder friendliness. Personal tolerance can vary.
 
-There is no camera scanner or graphical interface yet. This command-line workflow establishes the backend connection that those will call. Barcode input currently accepts GTIN-8, UPC-A, EAN-13, and GTIN-14 with checksum validation; UPC-E expansion is not supported.
+A local website supports barcode-photo uploads, manual ingredient entry, ingredient-photo text recognition, and reaction logging. Barcode input currently accepts GTIN-8, UPC-A, EAN-13, and GTIN-14 with checksum validation; UPC-E expansion is not supported.
 
-### Planned ingredient photo fallback
+### Ingredient entry and photo fallback
 
-When a barcode lookup returns no usable ingredient list, offer to photograph the ingredient panel on the package. A dedicated function will read the photo and show the extracted text for the user to review and correct before sending it to the existing ingredient checker. Keep manual entry available if the photo is unreadable.
+The website has a manual ingredient field and an optional food name. Checking a label reads both the IC reference database and the separate personal diary. If barcode reading or lookup fails, or no usable ingredient list is available, the website prompts for an ingredient-list photo. The “Read ingredient photo” button is also available at any time.
 
-### Planned offline barcode lookup
+English text is extracted locally using macOS Vision. The ingredient-photo reader keeps only text after the first whole-word Ingredient or Ingredients heading (case insensitive), excluding the heading and any preceding package text. If that heading or the following text is missing, it asks for a clearer photo or manual entry instead of returning the entire image text. Review the extracted text, remove unrelated package text, and correct mistakes before choosing **Check ingredients**. Desktop browsers offer a file picker. The server and Vision reader run on the Mac. Photos are temporary and are not sent to an external text-reading service.
 
-- Create a separate local SQLite product database keyed by barcode. Save successful Open Food Facts lookups with the product name, original ingredient label, source, and retrieval date.
-- Check saved records first and use Open Food Facts for a local miss when online. Add an `--offline` option to test lookups without network access.
-- If an offline lookup has no usable saved label, offer manual entry or the planned ingredient photo fallback.
-- For broader offline coverage later, preload a subset of the [Open Food Facts dataset export](https://openfoodfacts.github.io/openfoodfacts-python/usage/#using-the-dataset).
+### Shared ingredient dictionary, IC references, and personal diaries
 
-## Food diary and ingredient recommendations
+- `database/ingredient_dictionary.sqlite3` contains shared ingredient identities, approved aliases, and label-to-reference bindings. It contains no IC ratings, related-food links, or private reactions.
+- `database/ic_reference.sqlite3` contains sourced IC reference guidance and ratings. Ingredient aliases and identities are stored in the separate dictionary.
+- `database/private/profiles/erin.sqlite3`, `olivia.sqlite3`, and `megan.sqlite3` are three independent personal diary databases, excluded from Git.
 
-Log how you felt after eating with `tolerated`, `symptoms`, or `unsure`. List each known ingredient with its own `--ingredient` flag so that the entry can contribute to later ingredient checks.
+Use the Erin, Olivia, and Megan buttons at the top of the website to switch profiles without logging in. The browser remembers your selection. Every scan, manual check, and saved reaction uses the selected profile; switching clears the previous results and reaction form so they are not mistaken for the new person's history. The IC reference database is shared. Each review includes a separate personal-history table showing exact, approved-alias, and cosine-cutoff related-food suggestions with recorded reaction counts. Unknown ingredients still show Not in history. The personal-history table lists ingredients only; it does not include a food-title row. Saving a reaction updates the visible table immediately. These are local profile selectors, not authentication or access controls.
 
-```sh
-python3 scripts/food_diary.py --food "Pasta with sauce" --outcome symptoms \
-  --ingredient tomatoes --ingredient pasta --portion "1 bowl" --notes "Symptoms later that evening"
-python3 scripts/recommend_ingredient.py tomatoes
-```
+Starting the website creates all three empty diaries if missing and preserves existing entries. Previous entries in the older single-user diary are not automatically assigned to a person.
 
-Add `--ate-at "2026-11-08T12:30:00-05:00"` for a past meal. If omitted, the command records the current time. Diary entries live in `database/private/food_diary.sqlite3`, a separate, single-user database excluded from Git.
+Every website barcode and manual-label assessment reads the IC references and the selected profile’s diary. Exact barcode history is checked for barcode reviews, and ingredient history uses exact names and approved aliases from the shared dictionary. The local embedding cutoff can suggest related IC entries and diary foods; these are displayed separately, retain the original record, and do not transfer ratings or merge reaction counts. Related diary matches can add a caution when symptoms were reported. Tolerated meals do not override reference concerns. The website initializes all three profile diaries on startup.
 
-Start Ollama with the local `gemma3:1b` model available (`ollama pull gemma3:1b` if needed). Recommendations use the local model to select a category supported by the matching diary outcomes and the IC reference entry. Only the proposed ingredient, aggregate outcome counts, and the matching IC guidance go to Ollama on this computer. Free-text diary notes stay in SQLite.
+## Food diary
 
-Diary matching uses exact ingredient names after case and whitespace normalization. Use the same ingredient name when logging and checking. The result shows the diary counts and source link where available. Whole-meal reports can suggest patterns, but cannot identify the cause of symptoms or predict your next reaction.
+Log how you felt after eating in the website with `tolerated`, `symptoms`, or `unsure`. Add the food, ingredients, portion, notes, and date so the entry can contribute to later ingredient checks.
+
+Use the reaction form in the website to save a diary entry to the selected profile.
+
+Diary entries are stored locally in separate profile databases excluded from Git.
+
+Diary matching uses exact normalized names and approved aliases. A meal logged under two synonymous names is counted once. Original diary names remain unchanged. Related-food matches stay separate from equivalent-ingredient counts. Whole-meal reports can suggest patterns, but cannot identify the cause of symptoms or predict your next reaction.
 
 ## Data and attribution
 
-- [IC database guide](database/README.md): NIDDK and IC Network references, matching rules, and update instructions.
-- Product data: [Open Food Facts](https://world.openfoodfacts.org), licensed under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Individual contents have separate database-content licensing. No product images are downloaded or cached.
-- [API documentation and usage requirements](https://openfoodfacts.github.io/openfoodfacts-server/api/). The integration uses the documented v3.6 product endpoint, staging authentication, and a custom User-Agent.
+| Source or tool | How it is used |
+| --- | --- |
+| [Open Food Facts API](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/) and [product database](https://world.openfoodfacts.org) | Provides barcode-based product names and ingredient labels. Database reuse is subject to the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/); individual contents may have separate licensing. No product images are downloaded or cached. The app uses the documented v3.6 product endpoint and follows its API requirements. |
+| [NIDDK dietary guidance for IC](https://www.niddk.nih.gov/health-information/urologic-diseases/interstitial-cystitis-bladder-pain-syndrome/eating-diet-nutrition) | Provides general dietary guidance and examples of possible IC triggers used in the reference database. |
+| [Interstitial Cystitis Network 2025 IC Food List](https://www.icnetwork.org/wp-content/uploads/2025/01/2025foodlist.pdf) | Provides food-specific categories, preparations, and guidance used in the reference database. Source pages are recorded with the entries. |
+| FDA ingredient references: [Types of Food Ingredients](https://www.fda.gov/food/food-additives-and-gras-ingredients-information-consumers/types-food-ingredients), [high-intensity sweeteners](https://www.fda.gov/food/food-additives-petitions/high-intensity-sweeteners), [acacia gum](https://hfpappexternal.fda.gov/scripts/Fdcc/?id=ACACIAGUM&set=FoodSubstances), [coconut oil](https://hfpappexternal.fda.gov/scripts/fdcc/index.cfm?id=COCONUTOIL&set=FoodSubstances), [malic acid](https://hfpappexternal.fda.gov/scripts/fdcc/index.cfm?id=MALICACID&set=FoodSubstances), [maltodextrin](https://hfpappexternal.fda.gov/scripts/fdcc/index.cfm?id=MALTODEXTRIN&set=FoodSubstances), [spirulina GRAS notice](https://hfpappexternal.fda.gov/scripts/fdcc/index.cfm?id=127&set=GRASNotices), [native whey protein GRAS notice](https://www.fda.gov/media/98672/download), and [rebaudioside M GRAS response](https://www.fda.gov/media/131903/download?attachment=) | Supports selected ingredient identity descriptions in `database/ingredient_catalog.json`, including food substances, additives, and sweeteners. |
+| [Codex Standard for Aqueous Coconut Products](https://www.fao.org/input/download/standards/10401/CXS_240e.pdf) and [FSSAI fruit and vegetable product standard](https://www.fssai.gov.in/upload/uploadfiles/files/Chapter%202_3_Fruit_Vegetable_products.pdf) | Sources linked to coconut ingredient identity descriptions in `database/ingredient_catalog.json`. |
+| [Snowflake Arctic Embed](https://huggingface.co/Snowflake/snowflake-arctic-embed-xs), served through [Ollama's `snowflake-arctic-embed:22m` package](https://ollama.com/library/snowflake-arctic-embed:22m) | Generates local text embeddings for semantic related-food retrieval. |
+| [Ollama](https://ollama.com/) and its [embedding documentation](https://github.com/ollama/ollama/blob/main/docs/capabilities/embeddings.mdx) | Runs the embedding model locally for semantic matching. |
+| [Apple Vision framework](https://developer.apple.com/documentation/vision), including [text recognition](https://developer.apple.com/documentation/vision/recognizing-text-in-images) and [barcode detection](https://developer.apple.com/documentation/vision/detectbarcodesrequest) | Provides on-device text and barcode recognition for uploaded label and barcode photos on macOS. |
+| [OpenAI ChatGPT](https://chatgpt.com/) and [Codex](https://openai.com/codex/) | Used for software development, debugging, documentation, and project-writing assistance. |
+| [Google Vids voiceover guidance](https://support.google.com/a/users/answer/14907575) | Google Vids voiceover was used for narration in the final project presentation. |
+
+See the [IC database guide](database/README.md) for source review details, matching rules, and database update instructions.
 
 ## Verify
 
@@ -77,16 +128,32 @@ Diary matching uses exact ingredient names after case and whitespace normalizati
 python3 -m unittest discover -s tests -v
 ```
 
-Tests use controlled service responses so they work without internet access. Live product coverage and camera behavior require separate real-device trials.
+Tests use controlled service responses and deterministic fake embeddings, so they do not require internet access or a running Ollama model. Live product coverage, Ollama behavior, and camera behavior require separate trials.
 
 ## Local photo upload interface
 
-Start the connected website from this project folder:
+Start the website from this project folder:
 
 ```bash
 python3 scripts/serve_ui.py
 ```
 
-Open http://127.0.0.1:8765 and drop a JPG, PNG or WebP photo of a single barcode (up to 20 MB). The app reads it with macOS Vision, retrieves the live Open Food Facts record, and displays the existing IC checker's product status and ingredient results. Image processing stays on the Mac. The detected barcode is sent to Open Food Facts. The uploaded image is removed after barcode reading.
+Open http://127.0.0.1:8765. The app reads a barcode photo with macOS Vision, retrieves the live Open Food Facts record, and displays the IC checker’s product status and ingredient results. Image processing stays on the Mac. The detected barcode is sent to Open Food Facts. Uploaded photos are removed after reading. Leave the local server running while using the website.
 
 The sample buttons show example results. Uploaded photos run through the live checker. Leave the Terminal server running while using the website.
+
+## Maintaining the ingredient dictionary
+
+Run `python3 scripts/build_ic_database.py` to rebuild both the IC references and the shared dictionary. Rebuilds never modify personal diaries. To rebuild only the dictionary, use `python3 scripts/build_ingredient_dictionary.py`.
+
+The dictionary combines descriptive aliases in `database/ingredient_catalog.json`, label-to-reference bindings in `database/ic_seed.json`, and approved alias groups in `database/ingredient_dictionary_seed.json`. It does not store related-food groups. Sharing a reference rating does not make two terms aliases: fresh and frozen salmon remain separate identities even though the IC guide gives them the same rating.
+
+Add genuinely interchangeable names to an approved alias group. Conflicting alias assignments cause the build to fail. IC ratings remain sourced to reference entries. The embedding model does not create aliases or modify ratings.
+
+### Related-food lookup
+
+Semantic related-food matching is a core app feature and requires Ollama running locally with the `snowflake-arctic-embed:22m` model available. Download the model with `ollama pull snowflake-arctic-embed:22m`. Exact names and approved aliases are checked first. For other terms, the embedding model retrieves a high-recall shortlist from precomputed IC reference embeddings and the selected profile's saved ingredient names. A separate lightweight, example-based classifier then checks each query/candidate pair before it can count as related or affect the personal-history caution status. The IC vectors are stored in `database/ic_embeddings.sqlite3`; labeled classifier pairs and their vectors are stored in `database/semantic_relationship_classifier.json`.
+
+Related candidates are displayed in descending cosine-similarity order. The UI labels cosine as a retrieval score and shows the separate classifier result; cosine alone does not mean the foods are related.
+
+The labeled set is in `database/semantic_match_examples.jsonl`. It combines approved aliases and IC links as positive examples with curated food-family/preparation examples, 100 user-labeled grocery-food negatives, and profile-specific false-positive examples. The current set has 342 related and 131 unrelated pairs, so the classifier remains an initial safeguard, not a validated general-purpose food ontology. Add reviewed positive and negative pairs when new false positives or missed relationships are found. Rebuild the examples, cutoff, and classifier with `python3 scripts/build_semantic_match_examples.py`, `PYTHONPATH=scripts python3 scripts/calibrate_semantic_cutoff.py`, and `PYTHONPATH=scripts python3 scripts/build_relationship_classifier.py`. Exact-name and approved-alias matching still works if Ollama is unavailable, but semantic related-food matching does not.

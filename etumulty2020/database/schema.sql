@@ -19,15 +19,4 @@ CREATE TABLE ic_references (
  rating_basis TEXT NOT NULL,
  display_status TEXT
 );
-CREATE TABLE match_terms (
- term TEXT PRIMARY KEY, reference_id TEXT NOT NULL REFERENCES ic_references(id),
- match_method TEXT NOT NULL DEFAULT 'normalized_exact' CHECK(match_method='normalized_exact')
-);
 CREATE TABLE ambiguous_terms (term TEXT PRIMARY KEY);
-CREATE TABLE ingredient_identities (
- id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL,
- description TEXT NOT NULL, source_url TEXT NOT NULL
-);
-CREATE TABLE ingredient_identity_terms (
- term TEXT PRIMARY KEY, identity_id TEXT NOT NULL REFERENCES ingredient_identities(id)
-);

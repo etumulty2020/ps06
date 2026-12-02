@@ -3,13 +3,21 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from lookup_barcode import assess_label, assess_product, fetch_product, LookupFailure, validate_barcode
+from assess_product import assess_label, assess_product
+from fetch_product import fetch_product, LookupFailure, validate_barcode
 from parse_ingredients import parse_label
 
 class PipelineTests(unittest.TestCase):
+    def setUp(self):
+        for target in ('check_ingredients.find_related_foods', 'food_diary.find_related_foods'):
+            patcher = patch(target, return_value=[])
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
     def test_barcode_validation_preserves_zeros(self):
         self.assertEqual(validate_barcode('0012345678905'), '0012345678905')
         for value in ['0012345678906', '../123', '123', '１２３４５６７８']:
@@ -21,8 +29,9 @@ class PipelineTests(unittest.TestCase):
         result = assess_label(label)
         self.assertEqual(result['original_label'], label)
         statuses = {r['ingredient']:r['status'] for r in result['assessment']['ingredients']}
-        self.assertEqual(statuses['tomatoes'], 'potential_concern')
-        self.assertEqual(statuses['MSG'], 'potential_concern')
+        self.assertEqual(result['candidates'], ['sauce', 'natural flavors'])
+        self.assertNotIn('tomatoes', statuses)
+        self.assertNotIn('MSG', statuses)
         self.assertEqual(statuses['natural flavors'], 'ambiguous')
         self.assertTrue(result['assessment']['assessment_incomplete'])
 
@@ -67,18 +76,17 @@ class PipelineTests(unittest.TestCase):
         result = parse_label('Rebaudioside M (stevia), Stevia, Monk Fruit Extract')
         self.assertEqual(result['candidates'], ['Rebaudioside M', 'Stevia', 'Monk Fruit Extract'])
 
-    def test_oatmeal_treatment_list_preserves_ingredients_and_original_label(self):
+    def test_oatmeal_keeps_only_top_level_ingredients_and_original_label(self):
         label = ('Whole grain rolled oats (with oat bran), dehydrated apples '
                  '(treated with ascorbic acid, citric acid and calcium chloride to preserve color), '
                  'ferric orthophosphate (source of iron), macaroni and cheese')
         result = assess_label(label)
         self.assertEqual(result['original_label'], label)
         self.assertEqual(result['candidates'], [
-            'Whole grain rolled oats', 'oat bran', 'dehydrated apples', 'ascorbic acid',
-            'citric acid', 'calcium chloride', 'ferric orthophosphate', 'macaroni and cheese',
+            'Whole grain rolled oats', 'dehydrated apples',
+            'ferric orthophosphate', 'macaroni and cheese',
         ])
-        citric_acid = result['assessment']['ingredients'][4]
-        self.assertEqual(citric_acid['ic_evidence_status'], 'context_only')
+        self.assertTrue(result['assessment']['assessment_incomplete'])
 
     def test_barcode_assessment_applies_close_match_by_default(self):
         product = {'ingredients_text_en': 'tomatoe paste'}
@@ -120,13 +128,27 @@ class PipelineTests(unittest.TestCase):
         )['assessment']
         rows = {row['ingredient']: row for row in result['ingredients']}
         self.assertEqual(result['display_status'], 'Try it and tell us how you feel')
-        self.assertEqual(rows['honey']['quantity_evidence']['value'], 4.5)
+        self.assertNotIn('value', rows['honey']['quantity_evidence'])
         self.assertEqual(rows['salt']['quantity_evidence']['upper_bound_percent'], 2)
-        self.assertEqual(rows['citric acid']['quantity_evidence']['status'], 'unknown')
+        self.assertNotIn('citric acid', rows)
         self.assertNotIn('applied_match', rows['baking soda'])
         row = assess_label('salt 30 mg per serving')['assessment']['ingredients'][0]
         self.assertEqual(row['quantity_evidence']['value'], 30)
         self.assertEqual(row['quantity_evidence']['unit'], 'mg')
+
+    def test_flour_subingredients_are_excluded_everywhere(self):
+        label = ('enriched wheat flour (flour, niacin, reduced iron, riboflavin), '
+                 'vegetable oils (canola, sunflower, soybean), parmesan cheese (milk, salt), sugar')
+        report = assess_product('0012345678905', {'ingredients_text_en': label})
+        expected = ['enriched wheat flour', 'vegetable oils', 'parmesan cheese', 'sugar']
+        self.assertEqual(report['candidates'], expected)
+        self.assertEqual([r['ingredient'] for r in report['assessment']['ingredients']], expected)
+        self.assertEqual(list(report['personal_review']['ingredients']), expected)
+        self.assertEqual(report['original_label'], label)
+
+    def test_nested_multiline_groups_do_not_leak_ingredients(self):
+        label = 'chocolate (sugar, milk [salt,\nMSG]) chips; oats\nsalt'
+        self.assertEqual(parse_label(label)['candidates'], ['chocolate chips', 'oats', 'salt'])
 
     def test_missing_product_and_missing_english(self):
         for product in [None, {}, {'lang':'fr','ingredients_text':'tomates'},
@@ -152,7 +174,9 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(fetch_product('0012345678905', opener=opener)['ingredients_text_en'], 'MSG')
 
     def test_service_failures(self):
-        for error in [URLError('offline'), TimeoutError(), HTTPError('url',429,'limited',{},None)]:
+        rate_limited = HTTPError('url', 429, 'limited', {}, None)
+        self.addCleanup(rate_limited.close)
+        for error in [URLError('offline'), TimeoutError(), rate_limited]:
             def opener(*args, **kwargs):
                 raise error
             with self.assertRaises(LookupFailure):

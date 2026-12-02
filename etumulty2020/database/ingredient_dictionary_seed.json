@@ -1,0 +1,825 @@
+{
+  "approved_alias_groups": [
+    {
+      "id": "approved:tomato",
+      "name": "tomato",
+      "terms": [
+        "tomato",
+        "tomatoes"
+      ],
+      "approval_basis": "Reviewed naming variants from tomato; no rating inferred."
+    },
+    {
+      "id": "approved:msg",
+      "name": "monosodium glutamate",
+      "terms": [
+        "monosodium glutamate",
+        "msg"
+      ],
+      "approval_basis": "Reviewed naming variants from msg; no rating inferred."
+    },
+    {
+      "id": "approved:acai_juice",
+      "name": "a\u00e7a\u00ed juice",
+      "terms": [
+        "a\u00e7a\u00ed juice",
+        "acai juice"
+      ],
+      "approval_basis": "Reviewed naming variants from acai_juice; no rating inferred."
+    },
+    {
+      "id": "approved:soy_flour",
+      "name": "soy flour",
+      "terms": [
+        "soy flour",
+        "soya flour"
+      ],
+      "approval_basis": "Reviewed naming variants from soy_flour; no rating inferred."
+    },
+    {
+      "id": "approved:cayenne",
+      "name": "cayenne",
+      "terms": [
+        "cayenne",
+        "cayenne pepper"
+      ],
+      "approval_basis": "Reviewed naming variants from cayenne; no rating inferred."
+    },
+    {
+      "id": "approved:candied_citrus_peel",
+      "name": "candied citrus peel",
+      "terms": [
+        "candied citrus peel",
+        "candied citrus peels"
+      ],
+      "approval_basis": "Reviewed naming variants from candied_citrus_peel; no rating inferred."
+    },
+    {
+      "id": "approved:paprika_oleoresin",
+      "name": "paprika oleoresin",
+      "terms": [
+        "paprika oleoresin",
+        "oleoresin paprika"
+      ],
+      "approval_basis": "Reviewed naming variants from paprika_oleoresin; no rating inferred."
+    },
+    {
+      "id": "approved:sichuan_pepper_powder",
+      "name": "sichuan pepper powder",
+      "terms": [
+        "sichuan pepper powder",
+        "szechuan pepper powder"
+      ],
+      "approval_basis": "Reviewed naming variants from sichuan_pepper_powder; no rating inferred."
+    },
+    {
+      "id": "approved:tamari",
+      "name": "tamari",
+      "terms": [
+        "tamari",
+        "tamari sauce"
+      ],
+      "approval_basis": "Reviewed naming variants from tamari; no rating inferred."
+    },
+    {
+      "id": "approved:acesulfame_k",
+      "name": "acesulfame k",
+      "terms": [
+        "acesulfame k",
+        "acesulfame potassium"
+      ],
+      "approval_basis": "Reviewed naming variants from acesulfame_k; no rating inferred."
+    },
+    {
+      "id": "approved:saccharin",
+      "name": "saccharin",
+      "terms": [
+        "saccharin",
+        "saccharine"
+      ],
+      "approval_basis": "Reviewed naming variants from saccharin; no rating inferred."
+    },
+    {
+      "id": "approved:soy_sauce",
+      "name": "soy sauce",
+      "terms": [
+        "soy sauce",
+        "soya sauce"
+      ],
+      "approval_basis": "Reviewed naming variants from soy_sauce; no rating inferred."
+    },
+    {
+      "id": "approved:autolyzed_yeast",
+      "name": "autolyzed yeast",
+      "terms": [
+        "autolyzed yeast",
+        "autolysed yeast"
+      ],
+      "approval_basis": "Reviewed naming variants from autolyzed_yeast; no rating inferred."
+    },
+    {
+      "id": "approved:soy_protein_powder",
+      "name": "soy protein powder",
+      "terms": [
+        "soy protein powder",
+        "soya protein powder"
+      ],
+      "approval_basis": "Reviewed naming variants from soy_protein_powder; no rating inferred."
+    },
+    {
+      "id": "approved:sour_cherries",
+      "name": "sour cherry",
+      "terms": [
+        "sour cherry",
+        "sour cherries"
+      ],
+      "approval_basis": "Reviewed naming variants from sour_cherries; no rating inferred."
+    },
+    {
+      "id": "approved:lemon",
+      "name": "lemon",
+      "terms": [
+        "lemon",
+        "lemons"
+      ],
+      "approval_basis": "Reviewed naming variants from lemon; no rating inferred."
+    },
+    {
+      "id": "approved:lime",
+      "name": "lime",
+      "terms": [
+        "lime",
+        "limes"
+      ],
+      "approval_basis": "Reviewed naming variants from lime; no rating inferred."
+    },
+    {
+      "id": "approved:orange",
+      "name": "orange",
+      "terms": [
+        "orange",
+        "oranges"
+      ],
+      "approval_basis": "Reviewed naming variants from orange; no rating inferred."
+    },
+    {
+      "id": "approved:clementine",
+      "name": "clementine",
+      "terms": [
+        "clementine",
+        "clementines"
+      ],
+      "approval_basis": "Reviewed naming variants from clementine; no rating inferred."
+    },
+    {
+      "id": "approved:guava",
+      "name": "guava",
+      "terms": [
+        "guava",
+        "guavas"
+      ],
+      "approval_basis": "Reviewed naming variants from guava; no rating inferred."
+    },
+    {
+      "id": "approved:kiwi_fruit",
+      "name": "kiwi",
+      "terms": [
+        "kiwi",
+        "kiwi fruit",
+        "kiwifruit"
+      ],
+      "approval_basis": "Reviewed naming variants from kiwi_fruit; no rating inferred."
+    },
+    {
+      "id": "approved:raw_bulb_onions",
+      "name": "raw bulb onion",
+      "terms": [
+        "raw bulb onion",
+        "raw bulb onions"
+      ],
+      "approval_basis": "Reviewed naming variants from raw_bulb_onions; no rating inferred."
+    },
+    {
+      "id": "approved:pineapple",
+      "name": "pineapple",
+      "terms": [
+        "pineapple",
+        "pineapples"
+      ],
+      "approval_basis": "Reviewed naming variants from pineapple; no rating inferred."
+    },
+    {
+      "id": "approved:low_salt_soy_sauce",
+      "name": "low-salt soy sauce",
+      "terms": [
+        "low-salt soy sauce",
+        "low salt soy sauce"
+      ],
+      "approval_basis": "Reviewed naming variants from low_salt_soy_sauce; no rating inferred."
+    },
+    {
+      "id": "approved:icn_goat_milk",
+      "name": "goat milk",
+      "terms": [
+        "goat milk",
+        "goat's milk"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_goat_milk; no rating inferred."
+    },
+    {
+      "id": "approved:icn_soy_milk",
+      "name": "soy milk",
+      "terms": [
+        "soy milk",
+        "soya milk"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_soy_milk; no rating inferred."
+    },
+    {
+      "id": "approved:icn_corn_flour",
+      "name": "corn flour",
+      "terms": [
+        "corn flour",
+        "maize flour"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_corn_flour; no rating inferred."
+    },
+    {
+      "id": "approved:icn_corn_tortilla",
+      "name": "corn tortilla",
+      "terms": [
+        "corn tortilla",
+        "corn tortillas"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_corn_tortilla; no rating inferred."
+    },
+    {
+      "id": "approved:icn_flour_tortilla",
+      "name": "flour tortilla",
+      "terms": [
+        "flour tortilla",
+        "flour tortillas"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_flour_tortilla; no rating inferred."
+    },
+    {
+      "id": "approved:icn_whole_wheat_bread",
+      "name": "whole wheat bread",
+      "terms": [
+        "whole wheat bread",
+        "whole-wheat bread"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_whole_wheat_bread; no rating inferred."
+    },
+    {
+      "id": "approved:icn_preservative_free_malt_powder",
+      "name": "preservative free malt powder",
+      "terms": [
+        "preservative free malt powder",
+        "preservative-free malt powder"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_preservative_free_malt_powder; no rating inferred."
+    },
+    {
+      "id": "approved:icn_low_acid_ester_c",
+      "name": "low acid ester c",
+      "terms": [
+        "low acid ester c",
+        "low-acid ester c"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_low_acid_ester_c; no rating inferred."
+    },
+    {
+      "id": "approved:icn_soybean_oil",
+      "name": "soybean oil",
+      "terms": [
+        "soybean oil",
+        "soy oil"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_soybean_oil; no rating inferred."
+    },
+    {
+      "id": "approved:icn_bouillon_cubes",
+      "name": "bouillon cubes",
+      "terms": [
+        "bouillon cubes",
+        "bouillon cube"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_bouillon_cubes; no rating inferred."
+    },
+    {
+      "id": "approved:icn_mozzarella",
+      "name": "mozzarella",
+      "terms": [
+        "mozzarella",
+        "mozzarella cheese"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_mozzarella; no rating inferred."
+    },
+    {
+      "id": "approved:icn_mild_cheddar",
+      "name": "mild cheddar",
+      "terms": [
+        "mild cheddar",
+        "mild cheddar cheese"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_mild_cheddar; no rating inferred."
+    },
+    {
+      "id": "approved:icn_feta",
+      "name": "feta",
+      "terms": [
+        "feta",
+        "feta cheese"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_feta; no rating inferred."
+    },
+    {
+      "id": "approved:icn_ricotta",
+      "name": "ricotta",
+      "terms": [
+        "ricotta",
+        "ricotta cheese"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_ricotta; no rating inferred."
+    },
+    {
+      "id": "approved:icn_sharp_cheddar",
+      "name": "sharp cheddar",
+      "terms": [
+        "sharp cheddar",
+        "sharp cheddar cheese"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_sharp_cheddar; no rating inferred."
+    },
+    {
+      "id": "approved:icn_brie",
+      "name": "brie",
+      "terms": [
+        "brie",
+        "brie cheese"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_brie; no rating inferred."
+    },
+    {
+      "id": "approved:icn_edam",
+      "name": "edam",
+      "terms": [
+        "edam",
+        "edam cheese"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_edam; no rating inferred."
+    },
+    {
+      "id": "approved:icn_gruyere",
+      "name": "gruyere",
+      "terms": [
+        "gruyere",
+        "gruyere cheese"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_gruyere; no rating inferred."
+    },
+    {
+      "id": "approved:icn_monterey_jack",
+      "name": "monterey jack",
+      "terms": [
+        "monterey jack",
+        "monterey jack cheese"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_monterey_jack; no rating inferred."
+    },
+    {
+      "id": "approved:icn_parmesan",
+      "name": "parmesan",
+      "terms": [
+        "parmesan",
+        "parmesan cheese"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_parmesan; no rating inferred."
+    },
+    {
+      "id": "approved:icn_soy_veggie_patties",
+      "name": "soy veggie patties",
+      "terms": [
+        "soy veggie patties",
+        "soy veggie patty"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_soy_veggie_patties; no rating inferred."
+    },
+    {
+      "id": "approved:icn_gala_apple",
+      "name": "gala apple",
+      "terms": [
+        "gala apple",
+        "gala apples"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_gala_apple; no rating inferred."
+    },
+    {
+      "id": "approved:icn_fuji_apple",
+      "name": "fuji apple",
+      "terms": [
+        "fuji apple",
+        "fuji apples"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_fuji_apple; no rating inferred."
+    },
+    {
+      "id": "approved:icn_pink_lady_apple",
+      "name": "pink lady apple",
+      "terms": [
+        "pink lady apple",
+        "pink lady apples"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_pink_lady_apple; no rating inferred."
+    },
+    {
+      "id": "approved:icn_red_delicious_apple",
+      "name": "red delicious apple",
+      "terms": [
+        "red delicious apple",
+        "red delicious apples"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_red_delicious_apple; no rating inferred."
+    },
+    {
+      "id": "approved:icn_green_delicious_apple",
+      "name": "green delicious apple",
+      "terms": [
+        "green delicious apple",
+        "green delicious apples"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_green_delicious_apple; no rating inferred."
+    },
+    {
+      "id": "approved:icn_granny_smith_apple",
+      "name": "granny smith apple",
+      "terms": [
+        "granny smith apple",
+        "granny smith apples"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_granny_smith_apple; no rating inferred."
+    },
+    {
+      "id": "approved:icn_fresh_apricot",
+      "name": "fresh apricot",
+      "terms": [
+        "fresh apricot",
+        "fresh apricots"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_fresh_apricot; no rating inferred."
+    },
+    {
+      "id": "approved:icn_sulfur_treated_apricots",
+      "name": "sulfur treated apricots",
+      "terms": [
+        "sulfur treated apricots",
+        "sulphur treated apricots"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_sulfur_treated_apricots; no rating inferred."
+    },
+    {
+      "id": "approved:icn_plain_artichoke",
+      "name": "artichoke",
+      "terms": [
+        "artichoke",
+        "artichokes"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_plain_artichoke; no rating inferred."
+    },
+    {
+      "id": "approved:icn_avocado",
+      "name": "avocado",
+      "terms": [
+        "avocado",
+        "avocados"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_avocado; no rating inferred."
+    },
+    {
+      "id": "approved:icn_banana",
+      "name": "banana",
+      "terms": [
+        "banana",
+        "bananas"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_banana; no rating inferred."
+    },
+    {
+      "id": "approved:icn_garbanzo_beans",
+      "name": "garbanzo beans",
+      "terms": [
+        "garbanzo beans",
+        "chickpeas"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_garbanzo_beans; no rating inferred."
+    },
+    {
+      "id": "approved:icn_black_eyed_peas",
+      "name": "black eyed peas",
+      "terms": [
+        "black eyed peas",
+        "black-eyed peas"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_black_eyed_peas; no rating inferred."
+    },
+    {
+      "id": "approved:icn_plain_beets",
+      "name": "beet",
+      "terms": [
+        "beet",
+        "beets"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_plain_beets; no rating inferred."
+    },
+    {
+      "id": "approved:icn_red_bell_pepper",
+      "name": "red bell pepper",
+      "terms": [
+        "red bell pepper",
+        "red bell peppers"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_red_bell_pepper; no rating inferred."
+    },
+    {
+      "id": "approved:icn_yellow_bell_pepper",
+      "name": "yellow bell pepper",
+      "terms": [
+        "yellow bell pepper",
+        "yellow bell peppers"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_yellow_bell_pepper; no rating inferred."
+    },
+    {
+      "id": "approved:icn_orange_bell_pepper",
+      "name": "orange bell pepper",
+      "terms": [
+        "orange bell pepper",
+        "orange bell peppers"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_orange_bell_pepper; no rating inferred."
+    },
+    {
+      "id": "approved:icn_green_bell_pepper",
+      "name": "green bell pepper",
+      "terms": [
+        "green bell pepper",
+        "green bell peppers"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_green_bell_pepper; no rating inferred."
+    },
+    {
+      "id": "approved:icn_blueberries",
+      "name": "blueberry",
+      "terms": [
+        "blueberry",
+        "blueberries",
+        "blue berries"
+      ],
+      "approval_basis": "Reviewed singular, plural, and spacing variants of icn_blueberries; no rating inferred."
+    },
+    {
+      "id": "approved:icn_blackberries",
+      "name": "blackberry",
+      "terms": [
+        "blackberry",
+        "blackberries"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_blackberries; no rating inferred."
+    },
+    {
+      "id": "approved:icn_raspberries",
+      "name": "raspberry",
+      "terms": [
+        "raspberry",
+        "raspberries"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_raspberries; no rating inferred."
+    },
+    {
+      "id": "approved:icn_olallieberries",
+      "name": "olallieberry",
+      "terms": [
+        "olallieberry",
+        "olallieberries"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_olallieberries; no rating inferred."
+    },
+    {
+      "id": "approved:icn_cranberries",
+      "name": "cranberry",
+      "terms": [
+        "cranberry",
+        "cranberries"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_cranberries; no rating inferred."
+    },
+    {
+      "id": "approved:icn_carrots",
+      "name": "carrot",
+      "terms": [
+        "carrot",
+        "carrots"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_carrots; no rating inferred."
+    },
+    {
+      "id": "approved:icn_corn",
+      "name": "corn",
+      "terms": [
+        "corn",
+        "maize"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_corn; no rating inferred."
+    },
+    {
+      "id": "approved:icn_leeks",
+      "name": "leek",
+      "terms": [
+        "leek",
+        "leeks"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_leeks; no rating inferred."
+    },
+    {
+      "id": "approved:icn_honeydew_melon",
+      "name": "honeydew",
+      "terms": [
+        "honeydew",
+        "honeydew melon"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_honeydew_melon; no rating inferred."
+    },
+    {
+      "id": "approved:icn_portobello_mushrooms",
+      "name": "portobello mushrooms",
+      "terms": [
+        "portobello mushrooms",
+        "portabello mushrooms"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_portobello_mushrooms; no rating inferred."
+    },
+    {
+      "id": "approved:icn_sweet_nectarine",
+      "name": "sweet nectarine",
+      "terms": [
+        "sweet nectarine",
+        "sweet nectarines"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_sweet_nectarine; no rating inferred."
+    },
+    {
+      "id": "approved:icn_passion_fruit",
+      "name": "passion fruit",
+      "terms": [
+        "passion fruit",
+        "passionfruit"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_passion_fruit; no rating inferred."
+    },
+    {
+      "id": "approved:icn_peaches",
+      "name": "peach",
+      "terms": [
+        "peach",
+        "peaches"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_peaches; no rating inferred."
+    },
+    {
+      "id": "approved:icn_pear",
+      "name": "pear",
+      "terms": [
+        "pear",
+        "pears"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_pear; no rating inferred."
+    },
+    {
+      "id": "approved:icn_persimmon",
+      "name": "persimmon",
+      "terms": [
+        "persimmon",
+        "persimmons"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_persimmon; no rating inferred."
+    },
+    {
+      "id": "approved:icn_sweet_plums",
+      "name": "sweet plum",
+      "terms": [
+        "sweet plum",
+        "sweet plums"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_sweet_plums; no rating inferred."
+    },
+    {
+      "id": "approved:icn_radishes",
+      "name": "radish",
+      "terms": [
+        "radish",
+        "radishes"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_radishes; no rating inferred."
+    },
+    {
+      "id": "approved:icn_rutabaga",
+      "name": "rutabaga",
+      "terms": [
+        "rutabaga",
+        "rutabagas"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_rutabaga; no rating inferred."
+    },
+    {
+      "id": "approved:icn_pattypan_squash",
+      "name": "pattypan squash",
+      "terms": [
+        "pattypan squash",
+        "patty pan squash"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_pattypan_squash; no rating inferred."
+    },
+    {
+      "id": "approved:icn_starfruit",
+      "name": "starfruit",
+      "terms": [
+        "starfruit",
+        "star fruit"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_starfruit; no rating inferred."
+    },
+    {
+      "id": "approved:icn_low_acid_yellow_tomatoes",
+      "name": "low acid yellow tomatoes",
+      "terms": [
+        "low acid yellow tomatoes",
+        "low-acid yellow tomatoes"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_low_acid_yellow_tomatoes; no rating inferred."
+    },
+    {
+      "id": "approved:icn_turnips",
+      "name": "turnip",
+      "terms": [
+        "turnip",
+        "turnips"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_turnips; no rating inferred."
+    },
+    {
+      "id": "approved:icn_ketchup",
+      "name": "ketchup",
+      "terms": [
+        "ketchup",
+        "catsup"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_ketchup; no rating inferred."
+    },
+    {
+      "id": "approved:icn_strawberries",
+      "name": "strawberry",
+      "terms": [
+        "strawberry",
+        "strawberries"
+      ],
+      "approval_basis": "Reviewed naming variants from icn_strawberries; no rating inferred."
+    },
+    {
+      "id": "approved:oats",
+      "name": "Oats",
+      "terms": [
+        "oat",
+        "oats"
+      ],
+      "approval_basis": "Singular/plural variant."
+    },
+    {
+      "id": "approved:baking_soda",
+      "name": "Baking soda",
+      "terms": [
+        "baking soda",
+        "sodium bicarbonate"
+      ],
+      "approval_basis": "Synonyms already linked in the IC seed."
+    },
+    {
+      "id": "approved:arabica_coffee",
+      "name": "Arabica coffee",
+      "terms": [
+        "arabica",
+        "arabica coffee"
+      ],
+      "approval_basis": "Alternate label names for the Arabica coffee type; no IC rating assigned."
+    },
+    {
+      "id": "approved:robusta_coffee",
+      "name": "Robusta coffee",
+      "terms": [
+        "robusta",
+        "robusta coffee"
+      ],
+      "approval_basis": "Alternate label names for the Robusta coffee type; no IC rating assigned."
+    }
+  ]
+}

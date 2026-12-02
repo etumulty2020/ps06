@@ -5,15 +5,17 @@ This database supports ingredient checking for the barcode app. It stores source
 ## Files
 
 - `ic_seed.json`: editable source of truth for reference entries, source details, exact matching terms, and ambiguous terms.
-- `ingredient_catalog.json`: names, aliases, definitions, and source links for ingredient identity. Its entries are stored separately from IC evidence in SQLite.
-- `schema.sql`: database structure and integrity constraints.
+- `ingredient_catalog.json`: names, aliases, definitions, and source links for ingredient identity. Its entries are stored in the physically separate `ingredient_dictionary.sqlite3`, alongside approved aliases and label-to-reference bindings.
+- `schema.sql`: IC reference structure and integrity constraints.
+- `ingredient_dictionary.sqlite3`: generated shared ingredient dictionary; no IC ratings or personal data.
+- `ingredient_dictionary_schema.sql`: identities, aliases, and reference bindings.
+- `ingredient_dictionary_seed.json`: reviewed synonym groups. Matching bindings from the IC seed are moved into the dictionary at build time; they do not automatically imply equivalence.
 - `ic_reference.sqlite3`: generated SQLite database. Rebuild it after changing the seed; rebuilding replaces this generated file. Do not store user data here.
 
 No external Python packages or API keys are required. From the project folder:
 
 ```sh
 python3 scripts/build_ic_database.py
-python3 scripts/check_ingredients.py "tomatoes" "MSG" "natural flavors" "salt"
 python3 -m unittest discover -s tests -v
 ```
 
@@ -42,9 +44,9 @@ These are source categories rather than a measured severity scale. The checker r
 
 ## Matching contract
 
-The checker normalizes already-separated ingredient names and checks exact names and aliases first. It then uses plausible spelling and whole-word phrase matches at a default similarity threshold of 50. An approximate result includes an `applied_match` with the reference name and similarity score. If multiple candidates qualify, a potential irritant takes precedence. Use a threshold of 100 for exact matching.
+The checker reads the separate shared dictionary to resolve already-separated ingredient names and approved aliases, then reads the IC database for the corresponding sourced rating. Exact label-to-reference bindings are preserved. Related-food relationships are never used to assign IC ratings. It then uses plausible spelling and whole-word phrase matches at a default similarity threshold of 50. An approximate result includes an `applied_match` with the reference name and similarity score. If multiple candidates qualify, a potential irritant takes precedence. Use a threshold of 100 for exact matching.
 
-The product shows **Bladder unfriendly** when an ingredient matches a reference rated Most bothersome, Foods to avoid, or Potential concern. With no irritants flagged, it shows **Try it and tell us how you feel** if there is any match, ambiguous ingredient, or label warning. A usable list with no matches shows **Bladder friendly**. The `assessment_incomplete` field still records evidence gaps for callers. An empty list shows **No ingredients to assess**.
+The product shows **Bladder unfriendly** when an ingredient matches a reference rated Most bothersome, Foods to avoid, or Potential concern. With no irritants flagged, it shows **Try it and tell us how you feel** if there is any match, ambiguous ingredient, or label warning. A usable list with no applicable ratings also shows **Try it and tell us how you feel**, while the individual ingredient rows retain **IC evidence unavailable**. Missing evidence does not establish bladder friendliness. The `assessment_incomplete` field still records evidence gaps for callers. An empty list shows **No ingredients to assess**.
 
 When the catalog recognizes a term, the checker includes an `identity` object with its name, category, description, and source. The separate `ic_evidence_status` field is `reference_match`, `similar_reference_match`, `context_only`, or `unavailable` based on the curated IC references. For example, Reb M is identified as a sweetener with IC evidence unavailable in this database. Sucralose shows the guide's context-only note for the branded Splenda entry. Identity lookups do not change IC match status or assessment completeness.
 
@@ -53,9 +55,10 @@ When the catalog recognizes a term, the checker includes an `identity` object wi
 1. Add or update a source with its URL, publisher review date or edition, and project access date.
 2. Add a reference with a brief supported summary, mapping limitations, and a source-linked rating and explanation.
 3. Add only unambiguous, source-supported exact terms. Keep unsupported mappings disabled by leaving `match_terms` empty.
-4. Add representative positive and negative checks, rebuild, and run tests.
+4. For true synonyms, update `ingredient_dictionary_seed.json` (or descriptive catalog terms). Other related-food suggestions use local embedding retrieval followed by an example-based pair classifier; they are not saved as dictionary links.
+5. Add representative positive and negative checks, rebuild both generated databases, and run tests.
 
-The reference database has no product records, user accounts, or symptom histories. Barcode lookup and a conservative label parser now connect to the checker through `scripts/lookup_barcode.py`; see the project README for usage. Product records are retrieved on demand and are not persisted in this reference database.
+The reference database has no product records, user accounts, or symptom histories. In the web app, barcode lookup and conservative label parsing connect to this checker. Product records are retrieved on demand and are not persisted in this reference database.
 
 ## Expanded ICN coverage
 
@@ -64,3 +67,37 @@ On November 18, 2026, seed version 10 expanded the database from 83 to 391 refer
 Quantity-dependent salt varieties, ketchup, strawberries, cantaloupe, tahini and orange extract retain context-dependent ratings. The list gives conflicting guidance for cantaloupe on pages 12 and 13, which is recorded in its entry. The supplement table's folic acid tablets and vitamin B6 supplements retain those explicit forms. The list supplies no numeric irritation thresholds.
 
 Coverage is a curated expansion. Broad recipe descriptions, unspecified brands and ambiguous preparations still require review. Existing NIDDK references remain in use.
+
+## Runtime related-food suggestions
+
+Exact names and approved aliases use the shared dictionary. For other terms, local embeddings retrieve a shortlist from precomputed IC entry vectors and the selected profile's saved ingredient names. A separate example-based classifier checks the ingredient/candidate pair before a suggestion is treated as related or can affect a personal-history caution. Suggestions are not saved as dictionary links, do not transfer IC ratings, and do not merge reaction counts. Personal notes and reaction outcomes are not embedded.
+
+## Semantic match examples
+
+`semantic_match_examples.jsonl` supplies labeled pairs to calibrate candidate retrieval and train the related-food classifier. Rebuild it after updating either generated database:
+
+```sh
+python3 scripts/build_semantic_match_examples.py
+```
+
+The generator uses approved alias groups and terms explicitly linked to the same IC reference as positive examples, then adds food-family/preparation examples and reviewed hard negatives. The user supplied 100 grocery-food negative pairs, and nine more negatives capture false matches found in Olivia's peanut-butter run; aliases alone would not provide these unrelated examples. The current set has 342 related and 131 unrelated pairs and remains provisional; add reviewed examples when new false positives or missed relations appear. Rebuild the high-recall shortlist cutoff with:
+
+```sh
+python3 scripts/calibrate_semantic_cutoff.py
+```
+
+Build the final pair classifier from the same examples with:
+
+```sh
+PYTHONPATH=scripts python3 scripts/build_relationship_classifier.py
+```
+
+This creates `semantic_relationship_classifier.json`. It stores labeled pair embeddings and performs a small nearest-example vote at runtime; it does not retrain the `snowflake-arctic-embed` model weights.
+
+The shortlist cutoff favors recall and can admit false candidates; only the pair classifier's confirmed matches count as related. The examples currently miss 6 of 342 positive pairs at the shortlist stage and classify 48 of 131 unrelated examples as retrievable candidates, which is expected for a recall-first gate.
+
+The IC vectors are stored separately in `ic_embeddings.sqlite3` so the app does not recreate them on every lookup. Rebuild them after changing either shared database:
+
+```sh
+python3 scripts/build_ic_embeddings.py
+```

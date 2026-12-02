@@ -38,7 +38,7 @@ def fetch_product(barcode, production=False, opener=urlopen):
             raise LookupFailure('Product service rate limit reached. Try again later.') from exc
         raise LookupFailure(f'Product service returned HTTP {exc.code}. Try again later.') from exc
     except (URLError, TimeoutError, socket.timeout) as exc:
-        raise LookupFailure('Product service could not be reached. Use --label to check a label manually.') from exc
+        raise LookupFailure('Product service could not be reached. Try again or enter the ingredients manually in the website.') from exc
     except (ValueError, UnicodeError) as exc:
         raise LookupFailure('Product service returned unreadable data.') from exc
     if not isinstance(payload, dict):

@@ -1,11 +1,12 @@
 """Save self-reported food reactions in a separate local SQLite diary."""
-import argparse
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
 
 from build_ic_database import ROOT, normalize
+from ingredient_dictionary import load_dictionary, ingredient_key
+from ollama_model import ModelError, find_related_foods
 
 
 OUTCOMES = ('tolerated', 'symptoms', 'unsure')
@@ -54,43 +55,87 @@ def record_reaction(food, outcome, *, ingredients=(), notes='', portion='',
     return entry_id
 
 
-def summarize_reactions(ingredient, *, database=None):
-    """Count diary outcomes for one exact normalized ingredient name."""
+def summarize_reactions(ingredient, *, database=None, dictionary_database=None):
+    """Count each meal once using exact names or approved equivalent aliases."""
+    return review_history([ingredient], database=database,
+                          dictionary_database=dictionary_database)['ingredients'][ingredient]
+
+
+def review_history(ingredients, *, barcode=None, food=None, database=None, dictionary_database=None):
+    """Keep exact/alias history separate from model-inferred related history."""
     path = Path(database) if database is not None else DIARY_PATH
-    counts = dict.fromkeys(OUTCOMES, 0)
+    dictionary = load_dictionary(dictionary_database)
+    result = {'product': dict.fromkeys(OUTCOMES, 0),
+              'ingredients': {name: dict.fromkeys(OUTCOMES, 0) for name in ingredients},
+              'matches': {name: [] for name in ingredients},
+              'related_ingredients': {name: [] for name in ingredients},
+              'related_lookup_status': 'not_needed'}
     if not path.exists():
-        return counts
+        return result
     with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
-        counts.update(db.execute(
-            '''SELECT e.outcome, COUNT(*)
-               FROM food_entry_ingredients i JOIN food_entries e ON e.id = i.entry_id
-               WHERE i.normalized_ingredient = ?
-               GROUP BY e.outcome''',
-            (normalize(ingredient),),
-        ))
-    return counts
+        if barcode:
+            result['product'].update(db.execute(
+                """SELECT e.outcome, COUNT(*) FROM food_entries e
+                   JOIN food_entry_products p ON p.entry_id = e.id
+                   WHERE p.barcode = ? GROUP BY e.outcome""", (barcode,)))
+        elif food and food.strip():
+            for name, outcome in db.execute('SELECT food, outcome FROM food_entries'):
+                if normalize(name) == normalize(food):
+                    result['product'][outcome] += 1
+        rows = db.execute("""SELECT e.id, e.outcome, i.ingredient
+                             FROM food_entries e JOIN food_entry_ingredients i ON i.entry_id=e.id""").fetchall()
+    candidate_counts = {}
+    candidate_labels = {}
+    candidate_meals = {}
+    for entry_id, outcome, saved_name in rows:
+        key = normalize(saved_name)
+        candidate_labels[key] = saved_name
+        candidate_counts.setdefault(key, dict.fromkeys(OUTCOMES, 0))
+        meals = candidate_meals.setdefault(key, set())
+        if entry_id not in meals:
+            candidate_counts[key][outcome] += 1
+            meals.add(entry_id)
+    for name, counts in result['ingredients'].items():
+        identity = ingredient_key(name, dictionary)
+        seen_meals = set()
+        matched = {}
+        for entry_id, outcome, saved_name in rows:
+            saved_identity = ingredient_key(saved_name, dictionary)
+            if saved_identity == identity:
+                if entry_id not in seen_meals:
+                    counts[outcome] += 1
+                    seen_meals.add(entry_id)
+                key = normalize(saved_name)
+                matched.setdefault(key, {'ingredient': saved_name,
+                    'match_type': 'exact' if key == normalize(name) else 'approved_alias'})
+        result['matches'][name] = list(matched.values())
+
+    candidates = [{'candidate_id': 'diary:' + key, 'name': candidate_labels[key], 'source': 'personal_history'}
+                  for key in candidate_labels]
+    if ingredients and candidates:
+        try:
+            related = find_related_foods(ingredients, candidates)
+            result['related_lookup_status'] = 'checked'
+            for match in related:
+                key = match['candidate_id'].removeprefix('diary:')
+                # Exact and approved-alias matches are already shown in the
+                # direct history table; don't duplicate them as related foods.
+                if any(normalize(item['ingredient']) == key
+                       for item in result['matches'].get(match['ingredient'], [])):
+                    continue
+                result['related_ingredients'][match['ingredient']].append({
+                    'ingredient': candidate_labels[key], 'match_type': 'related_food',
+                    'reason': match['reason'], 'relationship': match['relationship'],
+                    'confidence': match['confidence'], 'cosine_rank': match['cosine_rank'],
+                    'similarity_score': match['similarity_score'],
+                    'related_vote_share': match['related_vote_share'],
+                    'classifier_neighbor_similarity': match['classifier_neighbor_similarity'],
+                    'counts': candidate_counts[key],
+                })
+                result['related_ingredients'][match['ingredient']].sort(
+                    key=lambda item: item['similarity_score'], reverse=True)
+        except ModelError:
+            result['related_lookup_status'] = 'unavailable'
+    return result
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--food', required=True, help='Food or meal eaten')
-    parser.add_argument('--outcome', required=True, choices=OUTCOMES)
-    parser.add_argument('--ingredient', action='append', default=[],
-                        help='Known ingredient, one per flag')
-    parser.add_argument('--notes', default='', help='How you felt after eating')
-    parser.add_argument('--portion', default='')
-    parser.add_argument('--ate-at', type=datetime.fromisoformat,
-                        help='ISO date and time with a UTC offset')
-    args = parser.parse_args()
-    try:
-        entry_id = record_reaction(
-            args.food, args.outcome, ingredients=args.ingredient, notes=args.notes,
-            portion=args.portion, ate_at=args.ate_at,
-        )
-    except (ValueError, OSError, sqlite3.Error) as exc:
-        parser.exit(1, f'Could not save diary entry. {exc}\n')
-    print(f'Saved diary entry {entry_id}.')
-
-
-if __name__ == '__main__':
-    main()

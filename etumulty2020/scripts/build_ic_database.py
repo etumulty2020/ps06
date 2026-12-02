@@ -14,7 +14,6 @@ def normalize(term):
 def build(destination=None):
     destination = Path(destination) if destination else ROOT / 'database/ic_reference.sqlite3'
     seed = json.loads((ROOT / 'database/ic_seed.json').read_text())
-    catalog = json.loads((ROOT / 'database/ingredient_catalog.json').read_text())
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=destination.parent, suffix='.sqlite3', delete=False) as f:
         temporary = Path(f.name)
@@ -29,16 +28,11 @@ def build(destination=None):
                 db.execute('INSERT INTO ic_references VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', tuple(row[k] for k in
                     ('id','name','kind','classification','summary','source_id','reviewed_on','review_status','mapping_note',
                      'irritation_rating','rating_source_id','rating_basis')) + (row.get('display_status'),))
-                for term in row['match_terms']:
-                    db.execute('INSERT INTO match_terms(term, reference_id) VALUES (?,?)', (normalize(term), row['id']))
             db.executemany('INSERT INTO ambiguous_terms VALUES (?)', [(normalize(t),) for t in seed['ambiguous_terms']])
-            for row in catalog:
-                db.execute('INSERT INTO ingredient_identities VALUES (?,?,?,?,?)',
-                    tuple(row[key] for key in ('id', 'name', 'category', 'description', 'source_url')))
-                db.executemany('INSERT INTO ingredient_identity_terms VALUES (?,?)',
-                    [(normalize(term), row['id']) for term in row['terms']])
             if db.execute('PRAGMA foreign_key_check').fetchall():
                 raise ValueError('Invalid source links')
+        from build_ingredient_dictionary import build as build_dictionary
+        build_dictionary(destination.with_name('ingredient_dictionary.sqlite3'))
         temporary.replace(destination)
     finally:
         temporary.unlink(missing_ok=True)

@@ -4,6 +4,7 @@ import tempfile
 from pathlib import Path
 import sqlite3
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from build_ic_database import build
@@ -13,6 +14,9 @@ class ReferenceTests(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.path = build(Path(self.folder.name) / 'test.sqlite3')
+        patcher = patch('check_ingredients.find_related_foods', return_value=[])
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def tearDown(self):
         self.folder.cleanup()
@@ -74,7 +78,7 @@ class ReferenceTests(unittest.TestCase):
     def test_summary_distinguishes_concerns_from_evidence_gaps(self):
         cases = [
             ([], 'no_ingredients', False, True),
-            (['unlisted test ingredient'], 'bladder_friendly', False, True),
+            (['unlisted test ingredient'], 'try_and_report', False, True),
             (['sugar'], 'try_and_report', False, False),
             (['honey'], 'try_and_report', False, False),
             (['tomato paste'], 'bladder_unfriendly', True, False),
